@@ -1,27 +1,12 @@
 ### RQ3: Do ingredient communities reveal, and predict, a recipe's cuisine?
 
-**Graph.** Nodes are the 572 ingredients of the 5,203 pairs found in at least 0.1 % of the recipes (the PCY
-pairs). Edges are weighted by raw count or by PMI, our outside-course method: pmi = log2 p(a,b)/(p(a)p(b))
-measures how much more often two ingredients co-occur than by chance; only positive associations are kept.
-Each threshold keeps 90 % of the ingredients connected, and Louvain finds the communities.
+**Graph.** The nodes are the 572 ingredients of the 5,203 pairs found by PCY at a support of 0.1 %. Each edge is weighted by the raw count or by the pointwise mutual information (PMI) which is our method outside the course. pmi(a,b) = log2 p(a,b)/(p(a)p(b)) measures how much more often two ingredients appear together than by chance and only positive associations are kept. The threshold keeps 90 % of the ingredients connected and Louvain finds the communities.
 
-**Do communities match cuisines?** Labelling an ingredient with its dominant cuisine, raw counts give 3 to 4
-communities and an AMI of 0.23, with a modularity below a degree-preserving null model: salt or butter link to
-everything, so the graph encodes popularity. PMI doubles the AMI (0.47) and yields baking, Italian, Mexican,
-Asian, bread and citrus communities; shuffling the PMI weights on the same edges drops it to 0.19, so the
-weights carry the cuisines. PMI beats counts in all 9 robustness settings.
+**Do the communities match the cuisines?** Each ingredient gets its dominant cuisine as label. With the raw counts Louvain gives 3 to 4 communities with an adjusted mutual information (AMI) of 0.23 and a modularity below a null model that preserves the degrees. Salt or butter are linked to everything so the graph encodes mostly popularity. PMI doubles the AMI to 0.47 with communities for baking and Italian and Mexican and Asian cuisine plus bread and citrus. Shuffling the PMI weights on the same edges brings it to 0.19 so it is the weights that carry the cuisines. PMI wins in the 9 robustness settings.
 
-**Can they predict it?** On the shared split (40,912 recipes, 11 cuisines, test 20 %), the graph is built
-without labels and without test recipes; a recipe becomes the share of its ingredients in each community, and a
-logistic regression predicts the cuisine. Comparing weightings at equal size, PMI beats counts at every size (test macro-F1 0.305, 0.388, 0.466 versus 0.290,
-0.371, 0.454 for about 10, 30, 100 communities, 5 seeds). With 100 features instead of 7,371 ingredients, it keeps
-75 % of the macro-F1 of a logistic regression on all ingredients (0.623); with 10 readable communities (Italian,
-Mexican, Asian) the score is low. Mexican (F1 0.72) and Italian (0.70) are easy; African (0.30) is confused with
-Middle Eastern and Indian (shared spices), Caribbean (0.28) with Southern US and Mexican. Training on the labels
-does not help the graph: label-guided communities gain nothing, and the ingredients' cuisine distributions predict
-better alone (validation macro-F1 0.52) than propagated over the graph (0.50). The graph reveals cuisines but adds
-no information beyond the ingredients, hence the gap to a supervised model.
+**Can they predict the cuisine?** On the shared split (40,912 recipes and 11 cuisines) the graph is built without labels nor test recipes. Each recipe becomes the share of its ingredients in each community and a logistic regression predicts the cuisine. At the same number of communities PMI beats the counts at every size with a test macro-F1 of 0.305 then 0.388 then 0.466 against 0.290 then 0.371 then 0.454 for about 10 then 30 then 100 communities. With 100 features instead of 7,371 ingredients the graph keeps 75 % of the macro-F1 of a logistic regression on all ingredients (0.623). Mexican (F1 0.72) and Italian (0.70) are easy but African (0.30) is confused with Middle Eastern and Indian that share the same spices. To train the graph on the labels does not help since the cuisine distributions of the ingredients predict better alone (validation macro-F1 0.52) than propagated on the graph (0.50). The graph reveals the cuisines but brings no information beyond the ingredients hence the gap with a supervised model.
 
-<!-- Sources: graph/results/graph_eval.csv, communities.csv, sensitivity.csv (part 1); splits/README.md,
+<!-- Same text as section 3.2 Graphs on Overleaf (sources/Methodologies.tex), 1 December 2026.
+Sources: graph/results/graph_eval.csv, communities.csv, sensitivity.csv (part 1); splits/README.md,
 graph/results/cuisine_test.csv, cuisine_per_class.csv, cuisine_communities.csv, cuisine_confusion.csv, cuisine_trained_val.csv (part 2). Majority class macro-F1
-0.03. Comparison with R5's LightGBM to add at the end. -->
+0.03. The comparison with LightGBM is in section 3.3 (R5) and comparison/. -->
