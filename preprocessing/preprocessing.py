@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
+from huggingface_hub import snapshot_download
 from sentence_transformers import SentenceTransformer
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -85,7 +86,9 @@ def write_ingredient_embeddings(recipes, output_path):
         )
         return
 
-    model = SentenceTransformer(EMBEDDING_MODEL)
+    # Download the model files explicitly, then load them from the local folder: loading by name fails with
+    # some library versions ("Unrecognized processing class", or a 401 on an optional file).
+    model = SentenceTransformer(snapshot_download(EMBEDDING_MODEL))
     writer = None
     try:
         for start in range(0, len(ingredients), EMBEDDING_BATCH_SIZE):
@@ -180,4 +183,10 @@ print(recipes.shape, inter.shape)
 # 7. Save
 recipes.to_parquet(out_dir / "recipes.parquet")
 inter.to_parquet(out_dir / "interactions.parquet")
-write_ingredient_embeddings(recipes, out_dir / "ingredient_embeddings.parquet")
+# The embeddings are only used to study ingredient merging (pcy/merging_ingredients.ipynb), not by the results
+# of the report, so a failure here (no internet, library problem) must not stop the pipeline.
+try:
+    write_ingredient_embeddings(recipes, out_dir / "ingredient_embeddings.parquet")
+except Exception as err:  # noqa: BLE001
+    print(f"WARNING: ingredient embeddings not written ({type(err).__name__}: {err}). "
+          "recipes.parquet and interactions.parquet are fine; the embeddings are optional.")

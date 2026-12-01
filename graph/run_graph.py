@@ -129,7 +129,9 @@ def plot_degrees(graphs_by_weight: dict, path: Path) -> None:
     plt.close(fig)
 
 
-def plot_graph(G: nx.Graph, partition: dict, counts: dict, path: Path, n_nodes: int = 150) -> None:
+def plot_graph(G: nx.Graph, partition: dict, counts: dict, path: Path, n_nodes: int = 150, figsize=(11, 8.5),
+               font: float = 7, max_labels: int = 45, node_scale: float = 900, label_gap=(0.09, 0.035),
+               legend_outside: bool = False) -> None:
     """The n_nodes most frequent ingredients coloured by community; communities are pulled around
     their own centre in the layout (visual aid only, communities come from Louvain on the full graph)."""
     nodes = sorted(G, key=lambda n: -counts[n])[:n_nodes]
@@ -146,29 +148,30 @@ def plot_graph(G: nx.Graph, partition: dict, counts: dict, path: Path, n_nodes: 
     init = {n: np.array(centre[partition[n]]) + rng.normal(0, 0.15, 2) for n in H}
     pos = nx.spring_layout(L, pos=init, weight="weight", seed=graphs.SEED, k=0.9 / math.sqrt(len(H)), iterations=60)
 
-    fig, ax = plt.subplots(figsize=(11, 8.5), dpi=150)
+    fig, ax = plt.subplots(figsize=figsize, dpi=150)
     fig.patch.set_facecolor(SURFACE)
     ax.set_facecolor(SURFACE)
     nx.draw_networkx_edges(H, pos, ax=ax, width=0.4, edge_color=OTHER, alpha=0.45)
-    scale = 900 / max(counts[n] for n in H)
+    scale = node_scale / max(counts[n] for n in H)
     nx.draw_networkx_nodes(H, pos, ax=ax, node_size=[30 + scale * counts[n] for n in H],
                            node_color=[colour[partition[n]] for n in H], edgecolors=SURFACE, linewidths=1.0)
     span = np.ptp(np.array(list(pos.values())), axis=0)
     placed = []
     for n in sorted(H, key=lambda n: -counts[n]):
         x, y = pos[n]
-        if all(abs(x - px) > 0.09 * span[0] or abs(y - py) > 0.035 * span[1] for px, py in placed):
-            ax.annotate(n, (x, y), xytext=(0, 7 + math.sqrt(30 + scale * counts[n]) / 2),
-                        textcoords="offset points", ha="center", fontsize=7, color=INK)
+        if all(abs(x - px) > label_gap[0] * span[0] or abs(y - py) > label_gap[1] * span[1] for px, py in placed):
+            ax.annotate(n, (x, y), xytext=(0, font + math.sqrt(30 + scale * counts[n]) / 2),
+                        textcoords="offset points", ha="center", fontsize=font, color=INK)
             placed.append((x, y))
-        if len(placed) >= 45:
+        if len(placed) >= max_labels:
             break
     sizes = Counter(partition.values())
     top = {c: [n for n in sorted(G, key=lambda n: -counts[n]) if partition[n] == c][:3] for c in comms}
-    handles = [plt.Line2D([], [], marker="o", ls="", color=colour[c], markersize=7,
+    handles = [plt.Line2D([], [], marker="o", ls="", color=colour[c], markersize=font,
                           label=f"{c} · {', '.join(top[c])} ({sizes[c]} ingredients)") for c in comms]
-    ax.legend(handles=handles, loc="lower left", fontsize=7, frameon=False, labelcolor=INK2,
-              title="Louvain community · most frequent ingredients", title_fontsize=7)
+    where = dict(loc="center left", bbox_to_anchor=(1.0, 0.5)) if legend_outside else dict(loc="lower left")
+    ax.legend(handles=handles, fontsize=font, frameon=False, labelcolor=INK2, **where,
+              title="Louvain community · most frequent ingredients", title_fontsize=font)
     ax.set_axis_off()
     fig.tight_layout()
     fig.savefig(path, facecolor=SURFACE)
