@@ -1,0 +1,2 @@
+same_prediction,both_right,only_lightgbm_right,only_graph_right,both_wrong
+0.5978,0.4669,0.2431,0.0550,0.2350
