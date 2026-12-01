@@ -30,11 +30,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 # ----------------------------------------------------------------------------- data
 
 def find_recipes_file(root: Path = PROJECT_ROOT) -> Path:
-    """recipes.parquet written by preprocessing.py (in a processed/ folder under a data* folder)."""
-    matches = sorted(root.glob("data*/**/processed/recipes.parquet"))
-    if not matches:
-        raise FileNotFoundError(f"no data*/**/processed/recipes.parquet under {root}: run preprocessing first")
-    return matches[0]
+    """recipes.parquet written by preprocessing.py (in a processed/ folder under a data* folder), looked for
+    inside the repo first, then next to it (the same two places as preprocessing.py)."""
+    for base in (root, root.parent):
+        matches = sorted(base.glob("data*/**/processed/recipes.parquet"))
+        if matches:
+            return matches[0]
+    raise FileNotFoundError(f"no data*/**/processed/recipes.parquet under {root} or {root.parent}: run preprocessing first")
 
 
 def cuisine_label(tags) -> str | None:

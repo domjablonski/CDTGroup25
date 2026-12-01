@@ -64,9 +64,11 @@ def make_split(recipes: pd.DataFrame, min_recipes: int = MIN_RECIPES, test_frac:
 
 def main() -> None:
     root = HERE.parent
-    matches = sorted(root.glob("data*/**/processed/recipes.parquet"))
+    matches = sorted(root.glob("data*/**/processed/recipes.parquet")) or sorted(
+        root.parent.glob("data*/**/processed/recipes.parquet"))  # inside the repo first, then next to it
     if not matches:
-        raise FileNotFoundError(f"no data*/**/processed/recipes.parquet under {root}: run preprocessing first")
+        raise FileNotFoundError(f"no data*/**/processed/recipes.parquet under {root} or {root.parent}: "
+                                "run preprocessing first")
     recipes = pd.read_parquet(matches[0], columns=["id", "tags", "ingredients_v2"])
     split = make_split(recipes)
     split.to_csv(OUTPUT, index=False)

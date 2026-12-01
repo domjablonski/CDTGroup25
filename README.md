@@ -1,136 +1,78 @@
 # Ingredient pairing and recipe similarity on Food.com
 
-02807 Computational Tools for Data Science – group project (5 members), DTU, autumn 2026.
-Deadline: **4 December 2026, 23:59** on DTU Learn (we aim for 3 December).
+02807 Computational Tools for Data Science, DTU, autumn 2026, group 25.
+Andreas Hein, Raphael A. Awortwi-Mensah, Dominik Sebastian Jablonski, Rakibul Islam, Wassim Achour Abad.
 
-## How we work (read this first)
+**One command reproduces every number of the report:** `python main.py` (see below). Each step runs the script of
+the method, unchanged, and writes its numbers to a CSV file in the repo.
 
-| File | What it is |
-|---|---|
-| [docs/FoodCom_Project_Plan_EN.pdf](docs/FoodCom_Project_Plan_EN.pdf) / [FR](docs/FoodCom_Plan_Projet_FR.pdf) | The plan: calendar, roles, sprint backlog, verification, prompts ready to paste, risks, checklists |
-| [docs/CONTRACT.md](docs/CONTRACT.md) | The shared spec: frozen files, schemas, behaviour of every module, tests, results files, ownership |
-| [docs/PROJECT_INSTRUCTIONS_FOR_CLAUDE_CODE.txt](docs/PROJECT_INSTRUCTIONS_FOR_CLAUDE_CODE.txt) | Every story step by step, for Claude Code |
-| [docs/backlog.md](docs/backlog.md) | One section per story, to paste as GitHub issues |
-
-One story = one fresh Claude Code session = one branch = one pull request. In the repo root:
-
-```
-claude
-Do story R2-S1. Instructions are in docs/.
-```
-
-## Research questions
-
-**Main question:** what structure do the ingredient combinations of 231,637 recipes reveal, and can it be exploited at scale?
-
-| # | Question | Method | Owner |
-|---|---|---|---|
-| RQ1 | Which ingredients go together beyond chance (rules, lift), and how much memory and time does PCY save over A-Priori? | PCY + A-Priori (own implementation) | R3 |
-| RQ2 | How accurately and how fast can MinHash + LSH retrieve similar recipes ("recipes like this one"), compared with exact Jaccard? | MinHash + LSH (own implementation) | R2 |
-| RQ3 | Does a PMI-weighted ingredient graph reveal cuisines better than raw co-occurrence? | Louvain / spectral (course) + PMI weighting (outside the course) | R4 |
-| RQ4 | Can a recipe's calorie level be predicted from its LSH neighbours, and how close is it to exact kNN and a supervised baseline? | kNN on LSH neighbours (outside the course) | R5 |
-
-Pipeline: R1 normalises ingredients → R3 mines pairs (PAIRS) → R4 weights them by PMI and finds communities; R2 indexes recipes with LSH → neighbours (NEIGHBOURS) → R5 predicts calorie levels; R2's near-duplicates (DUPLICATES) are removed from R3's baskets and kept on one side of R5's train/test split.
-
-## Data
-
-[Food.com Recipes and Interactions](https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions)
-(Majumder, Li, Ni, McAuley, EMNLP 2019). We use `RAW_recipes.csv` (231,637 recipes) and `RAW_interactions.csv` (1,132,367 reviews).
-
-**Licence: "Data files © Original Authors". Never commit the data.** `data/` is git-ignored; everyone downloads it with the script below.
-
-## Setup
+## 1. Setup
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
+.venv\Scripts\activate            # Windows (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 pip install -e .
 ```
 
-Download the data (needs a Kaggle API token in `~/.kaggle/kaggle.json`, see https://www.kaggle.com/docs/api):
+## 2. Data
+
+[Food.com Recipes and Interactions](https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions)
+(Majumder, Li, Ni, McAuley, EMNLP 2019): 231,637 recipes and 1,132,367 reviews. The licence ("Data files © Original
+Authors") does not allow us to republish the data, so it is **not in the repo**. Download `RAW_recipes.csv` and
+`RAW_interactions.csv` from Kaggle into `data/raw/` inside the repo (a `data` folder next to the repo also works).
+
+## 3. Reproduce the results
 
 ```bash
-python -m foodcom.download
+python main.py --list      # the steps, their report section, outputs and expected time
+python main.py             # everything in the report, in the report's order (about 1h30 on a laptop)
+python main.py --fast      # only the fast steps (about 15 min); the slow ones keep their committed results
+python main.py graph lgbm  # only some steps
 ```
 
-No token? Download the two `RAW_*.csv` files manually from the Kaggle page into `data/raw/`.
+| Step | Report section | What it computes | Code | Results |
+|---|---|---|---|---|
+| `preprocess` | 2 Dataset | cleaning, normalised ingredients `ingredients_v2` | `preprocessing/preprocessing.py` | `data/.../processed/recipes.parquet` |
+| `merges` | 2 Dataset | similarity measures for merging ingredient names, on labelled pairs | `scripts/evaluate_ingredient_merges.py` | `results/ingredient_merge_eval.csv` |
+| `pcy` | 3.1 PCY | PCY vs A-Priori (memory, time, exact match), association rules | `scripts/benchmark_itemsets.py` | `results/itemsets_bench.csv`, `results/rules_top.csv` |
+| `pcy_pairs` | 3.1 to 3.2 | frequent pairs at 0.1 % support with PCY, input of the graph | `scripts/export_pcy_pairs.py` | `data/processed/pcy_handoff/` |
+| `lsh` | MinHash and LSH | MinHash + LSH search vs exact Jaccard, bands and rows, latency | `scripts/benchmark_recipe_similarity.py`, `scripts/rq2_similarity.py` | `results/lsh_eval.csv`, `results/search_latency.csv` |
+| `graph` | 3.2 Graphs | PMI ingredient graph, Louvain and spectral, null models, AMI vs cuisines | `graph/run_graph.py`, `graph/graphs.py` | `graph/results/graph_eval.csv`, `communities.csv` |
+| `graph_robustness` | 3.2 Graphs | the graph results over 9 parameter settings | `graph/sensitivity.py` | `graph/results/sensitivity.csv` |
+| `split` | 3.2 and 3.3 | shared train / val / test split for cuisine prediction | `splits/make_cuisine_split.py` | `splits/cuisine_split.csv` |
+| `graph_cuisine` | 3.2 Graphs | cuisine prediction from the graph communities | `graph/run_cuisine.py`, `graph/cuisine.py` | `graph/results/cuisine_test.csv` |
+| `graph_training` | 3.2 Graphs | does training on the labels help the graph? (validation) | `graph/train_graph_cuisine.py` | `graph/results/cuisine_trained_val.csv` |
+| `lgbm` | 3.3 LightGBM | LightGBM on all ingredients, tuned on val, tested once | `lgbm/lgbm_cuisine.py` | `lgbm/results/lgbm_test.csv` |
+| `compare` | 4 Results | PMI graph vs LightGBM on the same test recipes | `comparison/compare_cuisine_models.py` | `comparison/comparison_test.csv` |
+| `tests` | all | unit tests on toy examples with known answers | `graph/`, `splits/`, `tests/` | pytest summary |
 
-Clean the data and build the 1% development sample:
+Each folder has its own README with the method, the choices and the detailed results:
+[graph/](graph/README.md), [lgbm/](lgbm/README.md), [splits/](splits/README.md), [comparison/](comparison/README.md).
 
-```bash
-python -m foodcom.cleaning
+## 4. Main results
+
+| Question | Result |
+|---|---|
+| PCY vs A-Priori (0.1 % support) | same 5,203 frequent pairs; PCY counts 27,211 candidate pairs instead of 279,315 and uses 4.4 MB instead of 30.9 MB |
+| MinHash + LSH vs exact Jaccard | 32 bands x 4 rows: 0.26 % of the pairs as candidates, recall 0.92 at Jaccard 0.5 and 1.0 at 0.7, about 100x faster |
+| Do PMI graph communities match cuisines? | AMI 0.47 with PMI against 0.23 with raw counts; PMI wins in all 9 robustness settings |
+| Cuisine prediction (11 cuisines, test set) | LightGBM macro-F1 0.653, PMI graph communities 0.465 (difference 0.188, 95 % CI 0.175 to 0.200) |
+
+## 5. Repository layout
+
 ```
-
-This writes `data/processed/recipes.parquet` (with `ingredients_norm`, `cuisine` and `calorie_level`), `interactions.parquet`, `recipes_sample.parquet` and `interactions_sample.parquet`.
-
-Run the tests:
-
-```bash
-pytest
+main.py              runs every step of the report
+preprocessing/       data cleaning and ingredients_v2                      (Klaus)
+pcy/                 first PCY implementation, ingredient merging study    (Andreas)
+scripts/             PCY vs A-Priori benchmark, MinHash/LSH search, merges (Rakibul, Andreas, Dominik)
+minhash/             near-duplicate removal and calorie kNN (first idea, not in the report)  (Klaus, Raphael)
+graph/               PMI ingredient graph, Louvain, cuisine prediction from communities      (Wassim)
+splits/              shared train / val / test split for cuisine prediction                  (Wassim)
+lgbm/                LightGBM cuisine prediction                                              (Raphael)
+comparison/          PMI graph vs LightGBM                                                    (Wassim, Raphael)
+results/             results of the scripts/ benchmarks
+src/foodcom/, tests/ shared package and tests of the project skeleton
+notebooks/           exploration notebooks
+docs/, report/       project plan and report outline
 ```
-
-## Repository layout
-
-```
-data/raw/              RAW_*.csv from Kaggle (git-ignored)
-data/processed/        Parquet outputs (git-ignored)
-src/foodcom/
-  config.py            paths, seed, thresholds, cuisine tags
-  download.py          Kaggle download                         (R1)
-  cleaning.py          parsing, cleaning, normalisation, sample (R1)
-  schemas.py           columns of every exchanged file (frozen)
-  lsh.py               MinHash + LSH, similar recipes, neighbours, duplicates (R2)
-  itemsets.py          A-Priori, PCY, association rules, pair table           (R3)
-  graphs.py            PMI weights, ingredient graph, Louvain, spectral       (R4)
-  classify.py          calorie-level kNN from LSH neighbours, baselines       (R5)
-notebooks/             one notebook per role + final_notebook.ipynb (appendix)
-report/                outline, character budget, contributions table
-tests/                 pytest
-```
-
-## Roles
-
-| Role | Owner | Reviewer |
-|---|---|---|
-| R1 Data, ingredients & reproducibility | _name_ | R5 |
-| R2 MinHash + LSH (RQ2) | _name_ | R1 |
-| R3 PCY + A-Priori (RQ1) | _name_ | R2 |
-| R4 PMI graph + Louvain (RQ3) | _name_ | R3 |
-| R5 Calorie classifier (RQ4) & report editor | _name_ | R4 |
-
-## Conventions
-
-- Develop on the 1% sample (`*_sample.parquet`), run on the full data only when the code works.
-- Course algorithms (MinHash/LSH, A-Priori/PCY) are **our own implementation**. Libraries (datasketch, mlxtend) are only used to check our results.
-- Every random step uses `config.SEED`.
-- Functions in `src/foodcom/` must follow the signatures and docstrings already written there: they are the contract between roles. Change them only after telling the team.
-- Notebooks import from `src/`; no copy-pasted code between notebooks.
-- One branch per role, merge into `main` through a pull request reviewed by your reviewer.
-- Cite the data source in every figure caption that uses it: "Food.com, Majumder et al. (2019)".
-
-## Existing preprocessing script
-
-The repository already had a first cleaning script, kept as it is:
-
-```bash
-python preprocessing/preprocessing.py
-```
-
-The script locates `RAW_recipes.csv` and `RAW_interactions.csv` in a `data*`
-directory under the project root, so it can also use the provided nested
-dataset folder. The output recipe table keeps the source `ingredients` column
-and adds `ingredients_v2`, with ingredient names lowercased and common plurals
-singularized (for example, `eggs` becomes `egg`). It also separates the common
-`salt and pepper` entry into two ingredients. Use `ingredients_v2` as the
-ingredient transaction for downstream analyses; MinHash prefers this normalized
-column when available and falls back to `ingredients` for older parquet files.
-Preprocessing also writes one normalized Sentence-BERT vector per unique
-ingredient to `processed/ingredient_embeddings.parquet`, keyed by the
-normalized ingredient text, using `sentence-transformers/all-MiniLM-L6-v2`.
-Ingredient descriptors such as `crushed` are preserved. Use `ingredients_v2`
-to look up which ingredients belong to each recipe. Rerun preprocessing to
-regenerate the embeddings with this format. Unlike `python -m foodcom.cleaning`,
-this script drops outliers instead of flagging them and does not add
-`ingredients_norm`, `cuisine` or `calorie_level`. The two cleaning paths produce
-different outputs; which one the team keeps is R1's call (story R1-S1b).
