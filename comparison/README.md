@@ -21,3 +21,11 @@ and Greek (0.72 vs 0.46).
 python comparison/compare_cuisine_models.py   # about 7 minutes
 ```
 Outputs: `comparison_test.csv`, `comparison_per_class.csv`, `comparison_bootstrap.csv`, `comparison_per_class.png`.
+
+`fig_comparison.py` draws the figure for the report, `comparison_figure.pdf` / `.png`: R5's LightGBM figure with the PMI graph
+added to panel (b), (a) LightGBM confusion matrix in % of each row and (b) test F1 per cuisine for LightGBM, the logistic
+regression and the PMI graph communities. It can replace `lgbm/results/lgbm_figure.pdf` in the Overleaf (same layout and size).
+
+```bash
+python comparison/fig_comparison.py   # a few seconds, after compare_cuisine_models.py
+```
