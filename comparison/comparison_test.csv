@@ -1,0 +1,5 @@
+model,n_test,accuracy,macro_f1
+PMI graph communities (R4),8182,0.5219,0.4652
+LightGBM (R5),8182,0.7100,0.6534
+"logistic regression, all ingredients (R5)",8182,0.6805,0.6289
+majority class,8182,0.1786,0.0275
