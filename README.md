@@ -1,7 +1,7 @@
 # Ingredient pairing and recipe similarity on Food.com
 
 02807 Computational Tools for Data Science, DTU, autumn 2026, group 25.
-Andreas Hein, Raphael A. Awortwi-Mensah, Dominik Sebastian Jablonski, Rakibul Islam, Wassim Achour Abad.
+Andreas Hein, Dominik Sebastian Jablonski, Rakibul Islam, Raphael A. Awortwi-Mensah, Wassim Achour Abad.
 
 **One command reproduces every number of the report:** `python main.py` (see below). Each step runs the script of
 the method, unchanged, and writes its numbers to a CSV file in the repo.
