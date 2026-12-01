@@ -5,7 +5,7 @@ Topic (decided 10 Nov): **"Ingredient pairing and recipe similarity on Food.com"
 
 This file is the only thing the five roles share. Everyone codes against it, so nobody waits
 for anybody. Sections 3.2, 3.3 and 3.5 (frozen files) change only through a pull request
-labelled `contract`, approved by all five members; Claude is told to stop rather than change them.
+labelled `contract`, approved by all five members.
 
 Team (fill in): R1 _name_ (data, ingredients, reproducibility, coordination) - R2 _name_ (MinHash + LSH) -
 R3 _name_ (PCY + A-Priori) - R4 _name_ (PMI ingredient graph + Louvain) - R5 _name_ (calorie classifier, report editor).
@@ -35,11 +35,9 @@ licence "Data files (c) Original Authors": **the data never goes into git**.
 
 ```
 foodcom-project/
-  CLAUDE.md, .claude/settings.json, .github/, README.md, pyproject.toml, requirements*.txt  R1
+  .github/, README.md, pyproject.toml, requirements*.txt                                     R1
   data/raw/, data/processed/    git-ignored                                                 R1
   docs/CONTRACT.md              this file                                                   FROZEN (all)
-  docs/PROJECT_INSTRUCTIONS_FOR_CLAUDE_CODE.txt, docs/backlog.md                            R1
-  docs/AI_USAGE.md              everyone appends
   src/foodcom/config.py         paths, seed, constants                                      FROZEN (all)
   src/foodcom/schemas.py        columns of every exchanged file                             FROZEN (all)
   src/foodcom/download.py, cleaning.py                                                      R1
@@ -202,8 +200,7 @@ every parameter name. The body is the owner's; the signature and the docstring a
 Figures: `report/figures/*.png`, each produced by `scripts/fig_*.py` from a CSV.
 
 ## 3.7 Ownership, branches, stories, reviews
-- Roles and owned files: 3.1. Stories `R<k>-S<n>` (role k, sprint n): steps in
-  `docs/PROJECT_INSTRUCTIONS_FOR_CLAUDE_CODE.txt`, acceptance criteria in `docs/backlog.md`.
+- Roles and owned files: 3.1. Stories `R<k>-S<n>` (role k, sprint n), one GitHub issue each.
 - Sprints: S1 Tue 10 -> Tue 17 Nov (correct on toy data and sample), S2 -> Tue 24 Nov (full data,
   evaluation; freeze at the session), S3 -> Sun 29 Nov (writing), S4 -> Thu 3 Dec (polish, hand-in).
 - Branch per story: `r<k>/s<n>-<slug>` (e.g. `r2/s1-minhash`). `main` protected: PR, 1 approval,

@@ -11,7 +11,6 @@ R?-S? - <title> (closes #<issue>)
 - [ ] Results: which `results/*.csv` / figure, produced by which command
 - [ ] Course algorithm is our own code (library only in a comparison test)
 - [ ] Only my role's files changed; frozen files and signatures unchanged
-- [ ] docs/AI_USAGE.md entry added
 
 ## For the reviewer
 Look first at:

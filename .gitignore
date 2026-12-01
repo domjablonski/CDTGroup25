@@ -31,4 +31,3 @@ env/
 
 # Secrets and personal settings
 kaggle.json
-.claude/settings.local.json

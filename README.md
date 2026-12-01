@@ -74,5 +74,5 @@ comparison/          PMI graph vs LightGBM                                      
 results/             results of the scripts/ benchmarks
 src/foodcom/, tests/ shared package and tests of the project skeleton
 notebooks/           exploration notebooks
-docs/, report/       project plan and report outline
+docs/, report/       shared contract and report outline
 ```

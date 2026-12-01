@@ -1,6 +1,6 @@
 ---
 name: Story
-about: One story of the sprint backlog (docs/backlog.md)
+about: One story of the sprint backlog
 labels: story
 ---
 **Story ID:** R?-S?   **Owner:**   **Sprint:**   **Estimate:** h
@@ -10,5 +10,5 @@ labels: story
 - [ ]
 - [ ]
 
-**Definition of Done:** tests green in CI, PR reviewed (review circle), Claude /code-review done,
-results/ file and AI_USAGE entry committed, the owner can explain every line.
+**Definition of Done:** tests green in CI, PR reviewed (review circle), code review done,
+results/ file committed, the owner can explain every line.
