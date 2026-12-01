@@ -126,18 +126,34 @@ def chain_of_cliques():
     return G
 
 
-@pytest.mark.parametrize("k_target", [2, 3, 5, 8])
-def test_resolution_for_k_hits_a_reachable_number_of_communities(k_target):
-    # on this graph Louvain can give 1, 2, 3, 5, 8, 14, 16 or 48 communities
+def reachable_counts(G):
+    """Numbers of Louvain communities this environment can produce on G (dense scan of resolutions).
+    Which counts are reachable depends on the networkx version, so the tests compute it instead of
+    hard-coding it."""
+    import graphs
+
+    return sorted({max(graphs.louvain(G, resolution=r).values()) + 1 for r in np.geomspace(0.001, 500, 300)})
+
+
+def test_resolution_for_k_hits_every_reachable_number_of_communities():
     from run_cuisine import resolution_for_k
 
-    assert resolution_for_k(chain_of_cliques(), k_target)[1] == k_target
+    G = chain_of_cliques()
+    reachable = [k for k in reachable_counts(G) if 2 <= k <= 16]
+    assert len(reachable) >= 3  # the chain of 8 cliques has several natural granularities
+    for k_target in reachable:
+        assert resolution_for_k(G, k_target)[1] == k_target, k_target
 
 
-def test_resolution_for_k_returns_the_closest_when_unreachable():
+def test_resolution_for_k_is_at_least_as_close_as_any_reachable_count():
+    # for any target, reachable or not, the answer is at least as close as the best count of the scan
     from run_cuisine import resolution_for_k
 
-    assert resolution_for_k(chain_of_cliques(), 4)[1] in (3, 5)  # 4 is not reachable
+    G = chain_of_cliques()
+    reachable = reachable_counts(G)
+    for k_target in range(2, 17):
+        _, k = resolution_for_k(G, k_target)
+        assert abs(k - k_target) <= min(abs(r - k_target) for r in reachable), k_target
 
 
 # --- matrix helpers and label propagation (train_graph_cuisine.py) ------------------------------
