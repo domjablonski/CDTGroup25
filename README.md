@@ -3,6 +3,11 @@
 02807 Computational Tools for Data Science, DTU, autumn 2026, group 25.
 Andreas Hein, Dominik Sebastian Jablonski, Rakibul Islam, Raphael A. Awortwi-Mensah, Wassim Achour Abad.
 
+**Notebook:** [`notebooks/final_notebook.ipynb`](notebooks/final_notebook.ipynb) walks through the whole project
+(data, PCY, MinHash/LSH, PMI graph, cuisine prediction, comparison) with the tables and figures of the report.
+It runs without the data, from the results committed in the repo; with the data in `data/raw/`, it also re-checks the
+counts on the raw files. How to run it: section 3 below.
+
 **One command reproduces every number of the report:** `python main.py` (see below). Each step runs the script of
 the method, unchanged, and writes its numbers to a CSV file in the repo.
 
@@ -30,6 +35,10 @@ python main.py             # everything in the report, in the report's order (ab
 python main.py --fast      # only the fast steps (about 15 min); the slow ones keep their committed results
 python main.py graph lgbm  # only some steps
 ```
+
+Notebook: from the repo root, with the environment above active, run `jupyter lab notebooks/final_notebook.ipynb`
+and choose **Kernel > Restart Kernel and Run All Cells** (it finds the repo by itself; otherwise set `PROJECT_DIR` in
+its first code cell). Without a browser: `jupyter nbconvert --to notebook --execute notebooks/final_notebook.ipynb`.
 
 | Step | Report section | What it computes | Code | Results |
 |---|---|---|---|---|
@@ -73,6 +82,6 @@ lgbm/                LightGBM cuisine prediction                                
 comparison/          PMI graph vs LightGBM                                                    (Wassim, Raphael)
 results/             results of the scripts/ benchmarks
 src/foodcom/, tests/ shared package and tests of the project skeleton
-notebooks/           exploration notebooks
+notebooks/           final_notebook.ipynb (the project walkthrough) and exploration notebooks
 docs/, report/       shared contract and report outline
 ```
